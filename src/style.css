@@ -131,6 +131,14 @@ h2 { font-size: clamp(36px, 5vw, 60px); }
 .reel h3 { font-size: 16px; letter-spacing: -0.02em; line-height: 1.25; font-weight: 700; }
 .reel p { margin-top: 4px; font-size: 13px; color: var(--muted); }
 
+/* motion graphics: two pieces and a card */
+.reels.motion { grid-template-columns: repeat(4, 1fr); }
+.motion-more { grid-column: span 2; align-self: start; aspect-ratio: 37/32; display: flex; flex-direction: column; justify-content: flex-end; gap: 14px; padding: clamp(24px, 3vw, 40px); border-radius: var(--r-md); background: var(--surface); border: 1px solid var(--line); transition: transform .4s var(--ease), box-shadow .4s; }
+.motion-more:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+.motion-more .eyebrow { margin: 0; }
+.motion-more b { font-size: clamp(24px, 2.6vw, 36px); letter-spacing: -0.035em; line-height: 1.08; max-width: 12em; }
+.motion-more .go { font-weight: 600; color: var(--blue); }
+
 /* films: a justified grid, every item in a row the same height whatever its ratio */
 .films { display: flex; flex-wrap: wrap; gap: 16px; }
 .film { flex: var(--ar) 1 calc(var(--ar) * 300px); min-width: 0; }
@@ -218,6 +226,8 @@ h2 { font-size: clamp(36px, 5vw, 60px); }
   body { font-size: 16px; }
   .reels { grid-template-columns: repeat(2, 1fr); gap: 12px; }
   .masonry { columns: 2; column-gap: 10px; }
+  .reels.motion { grid-template-columns: repeat(2, 1fr); }
+  .motion-more { aspect-ratio: auto; }
   .films { gap: 12px; }
   .film { flex-basis: calc(var(--ar) * 200px); }
   .poster { margin-bottom: 10px; }

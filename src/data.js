@@ -19,6 +19,14 @@ export const REELS = [
   reel('moon-city-02', { title: 'A residential venture', client: 'Moon City Homes & Developers', dur: '0:42' }),
 ];
 
+// motion graphics pieces (public/media/motion/)
+const M = './media/motion/';
+const motion = (id, m) => ({ ...m, id, hd: `${M}${id}-720.mp4`, sd: `${M}${id}-480.mp4`, poster: `${M}${id}.jpg` });
+export const MOTION = [
+  motion('first-3-seconds', { title: 'The First 3 Seconds', client: 'Motion graphics · Kinetic type', dur: '0:20' }),
+  motion('comfort-zone', { title: 'Outside the Comfort Zone', client: 'Motion graphics · Animated explainer', dur: '0:40' }),
+];
+
 // earlier films: the 720p cut, a 480p file and a poster frame (public/media/films/; masters are in assets/videos/)
 const F = './media/films/';
 const film = (id, f) => ({ ...f, id, hd: `${F}${id}-720.mp4`, sd: `${F}${id}-480.mp4`, poster: `${F}${id}.jpg` });

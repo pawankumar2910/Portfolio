@@ -1,4 +1,4 @@
-import { SITE, REELS, FILMS, POSTERS, SERVICES, CLIENTS, STATS, TOOLS } from './data.js';
+import { SITE, REELS, MOTION, FILMS, POSTERS, SERVICES, CLIENTS, STATS, TOOLS } from './data.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const h = (tag, attrs = {}, html = '') => {
@@ -117,6 +117,10 @@ function addPlayer(r, grid, film = false) {
   v.addEventListener('ended', () => { v.currentTime = 0; box.classList.remove('playing'); });
 }
 REELS.forEach((r) => addPlayer(r, $('#reel-grid')));
+const motionGrid = $('#motion-grid');
+MOTION.forEach((m) => addPlayer(m, motionGrid));
+motionGrid.append(h('a', { class: 'motion-more reveal', href: SITE.instagram, target: '_blank', rel: 'noopener' },
+  `<span class="eyebrow">More motion</span><b>New pieces land on Instagram first.</b><span class="go">${SITE.igHandle} <span aria-hidden="true">→</span></span>`));
 const filmGrid = $('#film-grid');
 FILMS.forEach((f) => addPlayer(f, filmGrid, true));
 // keeps the last row of the justified film grid from stretching

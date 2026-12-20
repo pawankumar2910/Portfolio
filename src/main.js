@@ -31,24 +31,35 @@ const row = words.map((w) => `<span>${w}</span><i>✦</i>`).join('');
 $('#ticker').innerHTML = row + row;
 
 /* ---------- reels: lazy, adaptive quality ---------- */
-// Nothing downloads until a reel is tapped. Then the file is picked by connection: the 480p cut on slow or
-// data-saver connections, 720p otherwise. If 720p stalls while playing it drops to 480p and carries on.
+// Only fetch covers near the viewport. Video sources are assigned on the first tap.
+const covers = new IntersectionObserver((entries, observer) => {
+  for (const { target, isIntersecting } of entries) {
+    if (!isIntersecting) continue;
+    target.poster = target.dataset.cover;
+    observer.unobserve(target);
+  }
+}, { rootMargin: '400px 0px' });
 const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-const slowNet = () => !!conn && (conn.saveData || /(^|-)2g|3g/.test(conn.effectiveType || '') || (conn.downlink && conn.downlink < 1.5));
-let pref = localStorage.getItem('pk-quality') || 'auto';
-const pickQ = () => (pref === 'auto' ? (slowNet() ? 'sd' : 'hd') : pref);
+let pref = 'auto';
+try { pref = localStorage.getItem('pk-quality') || 'auto'; } catch { /* Storage may be disabled. */ }
+function pickQ(r) {
+  if (pref === 'hd') return 'hd';
+  const { effectiveType, downlink, saveData } = conn || {};
+  if (r.lite && (pref === 'sd' || saveData || /2g/.test(effectiveType) || downlink < 0.7)) return 'lite';
+  if (pref === 'sd' || saveData || /[23]g/.test(effectiveType) || downlink < 2) return 'sd';
+  return 'hd';
+}
 
 const qBtns = document.querySelectorAll('.quality button');
 const syncQ = () => qBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.q === pref)));
 syncQ();
 qBtns.forEach((b) => b.addEventListener('click', () => {
   pref = b.dataset.q;
-  localStorage.setItem('pk-quality', pref);
+  try { localStorage.setItem('pk-quality', pref); } catch { /* Use this tab's preference. */ }
   syncQ();
-  players.forEach((p) => p.requality());
+  current?.requality();
 }));
 
-const players = [];
 let current = null;
 
 function addPlayer(r, grid, film = false) {
@@ -56,8 +67,8 @@ function addPlayer(r, grid, film = false) {
   if (film) fig.style.setProperty('--ar', r.ar.toFixed(4));
   const box = h('div', { class: 'player', role: 'button', tabindex: '0', 'aria-label': `Play ${r.title}` });
   if (film) box.style.aspectRatio = String(r.ar);
-  box.style.backgroundImage = `url("${r.poster}")`;
-  const v = h('video', { playsinline: '', preload: 'none', poster: r.poster, 'aria-label': r.title });
+  const v = h('video', { playsinline: '', preload: 'none', 'data-cover': r.poster, 'aria-label': r.title });
+  covers.observe(v);
   v.playsInline = true;
   box.append(v, h('span', { class: 'shade' }), h('span', { class: 'play' }, ICON.play), h('span', { class: 'spin' }),
     h('span', { class: 'dur' }, r.dur));
@@ -69,33 +80,52 @@ function addPlayer(r, grid, film = false) {
 
   let q = null;
   let stallT = 0;
+  let position = 0;
+  const play = () => v.play().catch((e) => {
+    if (e.name === 'NotAllowedError' && current === p && !v.muted) {
+      v.muted = true;
+      mute.innerHTML = ICON.off;
+      mute.setAttribute('aria-label', 'Unmute');
+      v.play().catch(() => {});
+    }
+  });
   const load = (quality, at = 0, resume = false) => {
+    clearTimeout(stallT);
     q = quality;
-    v.src = quality === 'hd' ? r.hd : r.sd;
-    v.load();
-    if (at) v.addEventListener('loadedmetadata', () => { v.currentTime = at; }, { once: true });
-    if (resume) v.play().catch(() => {});
+    position = at;
+    v.src = r[q];
+    v.onloadedmetadata = () => { if (position) v.currentTime = position; };
+    if (resume) play();
   };
+  const elapsed = () => v.readyState ? v.currentTime : position;
   const p = {
-    stop() { v.pause(); },
+    stop() {
+      clearTimeout(stallT);
+      position = elapsed();
+      v.pause();
+      // Release the connection and decoder before starting another video.
+      v.removeAttribute('src');
+      v.load();
+      q = null;
+      box.classList.remove('started', 'loading', 'playing');
+      box.setAttribute('aria-label', `Play ${r.title}`);
+    },
     requality() {
       if (!q) return;
-      const want = pickQ();
-      if (want !== q) load(want, v.currentTime, !v.paused);
+      const want = pickQ(r);
+      if (want !== q) load(want, elapsed(), !v.paused);
     },
   };
-  players.push(p);
 
   const toggle = () => {
     if (current && current !== p) current.stop();
     current = p;
-    if (!q) { load(pickQ()); box.classList.add('started'); }
-    // a browser that refuses sound without a gesture still gets to play, muted
-    if (v.paused) v.play().catch((e) => { if (e.name === 'NotAllowedError') { v.muted = true; mute.innerHTML = ICON.off; v.play().catch(() => {}); } });
+    if (!q) { load(pickQ(r), position); box.classList.add('started'); }
+    if (v.paused) play();
     else v.pause();
   };
   box.addEventListener('click', (e) => { if (!mute.contains(e.target)) toggle(); });
-  box.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+  box.addEventListener('keydown', (e) => { if (e.target === box && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggle(); } });
   mute.addEventListener('click', () => {
     v.muted = !v.muted;
     mute.innerHTML = v.muted ? ICON.off : ICON.on;
@@ -103,12 +133,21 @@ function addPlayer(r, grid, film = false) {
   });
 
   v.addEventListener('play', () => { box.classList.add('playing'); box.setAttribute('aria-label', `Pause ${r.title}`); });
-  v.addEventListener('pause', () => { box.classList.remove('playing', 'loading'); box.setAttribute('aria-label', `Play ${r.title}`); });
+  v.addEventListener('pause', () => { clearTimeout(stallT); box.classList.remove('playing', 'loading'); box.setAttribute('aria-label', `Play ${r.title}`); });
+  const lower = () => q === 'hd' ? 'sd' : q === 'sd' && r.lite ? 'lite' : null;
   v.addEventListener('waiting', () => {
+    if (v.paused || current !== p) return;
     box.classList.add('loading');
-    // 720p that cannot keep up: fall back to 480p from the same moment
     clearTimeout(stallT);
-    if (q === 'hd' && pref === 'auto') stallT = setTimeout(() => { if (v.readyState < 3) load('sd', v.currentTime, true); }, 2500);
+    if (pref === 'auto' && lower()) stallT = setTimeout(() => {
+      if (current === p && pref === 'auto' && !v.paused && v.readyState < 3 && lower()) load(lower(), elapsed(), true);
+    }, 2500);
+  });
+  v.addEventListener('error', () => {
+    if (!v.error || current !== p) return;
+    if (pref === 'auto' && lower()) return load(lower(), elapsed(), true);
+    p.stop();
+    box.setAttribute('aria-label', `Retry ${r.title}`);
   });
   const ready = () => { box.classList.remove('loading'); clearTimeout(stallT); };
   v.addEventListener('playing', ready);

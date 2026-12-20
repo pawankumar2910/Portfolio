@@ -8,15 +8,30 @@ export const SITE = {
   brief: 'https://mail.google.com/mail/?view=cm&fs=1&tf=1&to=pavankch29%40gmail.com&su=Project%20enquiry%20%E2%80%94%20renderedby.pk&body=Hi%20Pavan%2C%0A%0AProject%3A%20%0ADeliverable%20%26%20ratios%3A%20%0ADeadline%3A%20%0ABudget%3A%20%0AReference%20links%3A%20%0A%0AThanks%2C%0A',
 };
 
-// each reel has a 720p file, a 480p file for slow connections and a poster frame (public/media/reels/)
+// Only selected reels have a third, very low bandwidth cut.
 const R = './media/reels/';
-const reel = (id, r) => ({ ...r, id, hd: `${R}${id}-720.mp4`, sd: `${R}${id}-480.mp4`, poster: `${R}${id}.jpg` });
+const reel = (id, title, client, dur) => ({
+  id, title, client, dur, hd: `${R}${id}-720.mp4`, sd: `${R}${id}-480.mp4`,
+  lite: `${R}${id}-270.mp4`, poster: `${R}${id}.webp`,
+});
+const moon = 'Moon City';
+const ssv = 'SSV Infra';
 export const REELS = [
-  reel('moon-city-04', { title: 'Before you buy land', client: 'Moon City Homes & Developers', dur: '0:38' }),
-  reel('ssv-founder-02', { title: 'Real estate, told straight', client: 'SSV Infra & Developers', dur: '0:46' }),
-  reel('moon-city-03', { title: 'The layout, from above', client: 'Moon City Homes & Developers', dur: '0:35' }),
-  reel('ssv-outdoor-03', { title: 'On site with SSV', client: 'SSV Infra & Developers', dur: '0:31' }),
-  reel('moon-city-02', { title: 'A residential venture', client: 'Moon City Homes & Developers', dur: '0:42' }),
+  reel('moon-city-04', 'Before you buy land', moon, '0:38'),
+  reel('pruthvi-toyota', 'Inside the showroom', 'Pruthvi Toyota', '0:27'),
+  reel('ssv-kasim-01', 'Your future address', ssv, '0:32'),
+  reel('moon-city-10', 'A family at Moon City', moon, '0:36'),
+  reel('ssv-sameer-03', 'Building a community', ssv, '0:35'),
+  reel('moon-city-03', 'The layout, from above', moon, '0:35'),
+  reel('ssv-founder', 'Before You Pay an Advance', ssv, '0:41'),
+  reel('moon-city-family', 'A place of our own', moon, '0:41'),
+  reel('ssv-kasim-02', 'Choosing a location', ssv, '0:38'),
+  reel('moon-city-12', 'Around Mylavaram', moon, '0:28'),
+  reel('moon-city-02', 'A residential venture', moon, '0:42'),
+  reel('ssv-outdoor-03', 'On site with SSV', ssv, '0:31'),
+  reel('moon-city-value', 'What gives a plot value?', moon, '0:34'),
+  reel('ssv-founder-02', 'Real estate, told straight', ssv, '0:46'),
+  reel('moon-city-checklist', 'The plot buyer’s checklist', moon, '0:46'),
 ];
 
 // motion graphics pieces (public/media/motion/)
@@ -32,7 +47,6 @@ const F = './media/films/';
 const film = (id, f) => ({ ...f, id, hd: `${F}${id}-720.mp4`, sd: `${F}${id}-480.mp4`, poster: `${F}${id}.jpg` });
 export const FILMS = [
   film('orchid', { title: 'Orchid', client: 'AI platform · Launch film', dur: '1:09', ar: 16 / 9 }),
-  film('ssv-founder', { title: 'Before You Pay an Advance', client: 'SSV Infra · Talking head', dur: '0:40', ar: 9 / 16 }),
   film('raw-edited', { title: 'Raw → Edited', client: 'Founder series · Breakdown', dur: '0:32', ar: 9 / 16 }),
   film('norwood-03', { title: 'The Art of Diesel', client: 'Norwood Gulf · Campaign', dur: '0:15', ar: 16 / 9 }),
   film('atcozy', { title: 'The New Season', client: 'AtCozy · Store launch', dur: '0:29', ar: 9 / 16 }),

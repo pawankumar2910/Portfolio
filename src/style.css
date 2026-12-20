@@ -105,7 +105,7 @@ h2 { font-size: clamp(36px, 5vw, 60px); }
 .quality button[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, .08); }
 
 /* reels */
-.reels { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+.reels { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 #reel-grid { row-gap: 32px; }
 #reel-grid .play { top: 72%; }
 #reel-grid figcaption { display: flex; flex-direction: column; gap: 4px; }
@@ -218,21 +218,7 @@ h2 { font-size: clamp(36px, 5vw, 60px); }
 .reveal { opacity: 0; transform: translateY(16px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
 .reveal.in { opacity: 1; transform: none; }
 
-/* Half-card tracks center short final rows without resizing the videos. */
-@media (min-width: 601px) {
-  #reel-grid { grid-template-columns: repeat(10, minmax(0, 1fr)); }
-  #reel-grid .reel { grid-column: span 2; }
-}
-@media (min-width: 1081px) {
-  #reel-grid .reel:nth-last-child(4):nth-child(5n + 1) { grid-column: 2 / span 2; }
-  #reel-grid .reel:nth-last-child(2):nth-child(5n + 1) { grid-column: 4 / span 2; }
-}
-@media (min-width: 601px) and (max-width: 1080px) {
-  #reel-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  #reel-grid .reel:nth-last-child(2):nth-child(3n + 1) { grid-column: 2 / span 2; }
-}
 @media (max-width: 1080px) {
-  .reels { grid-template-columns: repeat(3, 1fr); }
   .cards { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 920px) {
@@ -246,13 +232,16 @@ h2 { font-size: clamp(36px, 5vw, 60px); }
   .portrait { max-width: 420px; }
   .clients { grid-template-columns: repeat(2, 1fr); }
 }
+@media (max-width: 760px) {
+  #reel-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #reel-grid .reel:last-child:nth-child(odd) { grid-column: 1 / -1; width: calc(50% - 6px); justify-self: center; }
+}
 @media (max-width: 600px) {
   body { font-size: 16px; }
   .nav-in { gap: 8px; }
   .nav-in .btn { padding-inline: 12px; }
   .reels { grid-template-columns: repeat(2, 1fr); gap: 12px; }
   #reel-grid { row-gap: 24px; }
-  #reel-grid .reel:last-child:nth-child(odd) { grid-column: 1 / -1; width: calc(50% - 6px); justify-self: center; }
   #reel-grid figcaption { padding: 12px 0 0; }
   #reel-grid h3 { font-size: 15px; }
   #reel-grid p { font-size: 12px; }

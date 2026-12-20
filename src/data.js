@@ -17,18 +17,15 @@ const reel = (id, title, client, dur) => ({
 const moon = 'Moon City';
 const ssv = 'SSV Infra';
 export const REELS = [
-  reel('moon-city-04', 'Before you buy land', moon, '0:38'),
   reel('pruthvi-toyota', 'Inside the showroom', 'Pruthvi Toyota', '0:27'),
   reel('ssv-kasim-01', 'Your future address', ssv, '0:32'),
   reel('moon-city-landmarks', 'The road to Moon City', moon, '0:28'),
   reel('ssv-kasim-outdoor', 'A site visit with Kasim', ssv, '0:46'),
-  reel('moon-city-10', 'A family at Moon City', moon, '0:36'),
   reel('ssv-sameer-02', 'Real estate, told straight', ssv, '0:46'),
   reel('moon-city-03', 'The layout, from above', moon, '0:35'),
   reel('ssv-founder', 'Before You Pay an Advance', ssv, '0:41'),
   reel('moon-city-family', 'A place of our own', moon, '0:41'),
   reel('ssv-kasim-02', 'Choosing a location', ssv, '0:38'),
-  reel('moon-city-12', 'Around Mylavaram', moon, '0:28'),
   reel('moon-city-02', 'A residential venture', moon, '0:42'),
   reel('ssv-outdoor-03', 'On site with SSV', ssv, '0:31'),
   reel('moon-city-value', 'What gives a plot value?', moon, '0:34'),
